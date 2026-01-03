@@ -9,6 +9,14 @@ import SwiftUI
 
 @main
 struct WatchGotchi_Watch_AppApp: App {
+
+    init() {
+        #if DEBUG && targetEnvironment(simulator)
+        // Запуск тестов логики только на симуляторе
+        PetLogicTests.runAll()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

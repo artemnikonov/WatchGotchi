@@ -11,17 +11,35 @@
 		492930AF2A6DB859008C0667 /* WatchGotchiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492930AE2A6DB859008C0667 /* WatchGotchiApp.swift */; };
 		492930B32A6DB85A008C0667 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 492930B22A6DB85A008C0667 /* Assets.xcassets */; };
 		492930C12A6DB8B6008C0667 /* Pet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492930C02A6DB8B6008C0667 /* Pet.swift */; };
+		49C2C7512F0A000100237BF6 /* Pet+Sleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7502F0A000100237BF6 /* Pet+Sleep.swift */; };
+		49C2C7532F0A000200237BF6 /* Pet+Evolution.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7522F0A000200237BF6 /* Pet+Evolution.swift */; };
+		49C2C7552F0A000300237BF6 /* Pet+Mess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7542F0A000300237BF6 /* Pet+Mess.swift */; };
+		49C2C7572F0A000400237BF6 /* Pet+Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7562F0A000400237BF6 /* Pet+Health.swift */; };
+		49C2C7592F0A000500237BF6 /* Pet+Coins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7582F0A000500237BF6 /* Pet+Coins.swift */; };
+		49C2C75B2F0A000600237BF6 /* Pet+Simulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C75A2F0A000600237BF6 /* Pet+Simulation.swift */; };
+		49C2C75D2F0A000700237BF6 /* Pet+Timers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C75C2F0A000700237BF6 /* Pet+Timers.swift */; };
+		49C2C75F2F0A000800237BF6 /* Pet+TimeSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C75E2F0A000800237BF6 /* Pet+TimeSecurity.swift */; };
 		49C2C6DB2F00293900237BF6 /* SleepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C6DA2F00293900237BF6 /* SleepView.swift */; };
 		49C2C6E72F007E1A00237BF6 /* EvolutionSprites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C6E62F007E1A00237BF6 /* EvolutionSprites.swift */; };
 		49C2C6E92F007E3900237BF6 /* MessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C6E82F007E3900237BF6 /* MessView.swift */; };
 		49C2C6F52F0080A500237BF6 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C6F42F0080A500237BF6 /* StatsView.swift */; };
+		49C2C7402F0500A000237BF6 /* DebugView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7412F0500A000237BF6 /* DebugView.swift */; };
 		49C2C7012F00846D00237BF6 /* UIIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7002F00846D00237BF6 /* UIIcons.swift */; };
-		49C2C7052F00854F00237BF6 /* .ai-rules.md in Resources */ = {isa = PBXBuildFile; fileRef = 49C2C7042F00854F00237BF6 /* .ai-rules.md */; };
-		49C2C70B2F0143C000237BF6 /* BatteryMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C70A2F0143C000237BF6 /* BatteryMonitor.swift */; };
 		49C2C7132F0144A900237BF6 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7122F0144A900237BF6 /* HapticManager.swift */; };
 		49C2C71D2F0147AF00237BF6 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C71A2F0147AF00237BF6 /* ContentView.swift */; };
 		49C2C7242F01480200237BF6 /* SleepSprites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7222F01480200237BF6 /* SleepSprites.swift */; };
 		49C2C7292F01843B00237BF6 /* CatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7262F01843B00237BF6 /* CatchGameView.swift */; };
+		49C2C7612F0A100000237BF6 /* PongGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7602F0A100000237BF6 /* PongGameView.swift */; };
+		49C2C7632F0A200000237BF6 /* BreakoutGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7622F0A200000237BF6 /* BreakoutGameView.swift */; };
+		49C2C7652F0A300000237BF6 /* SkinType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7642F0A300000237BF6 /* SkinType.swift */; };
+		49C2C7672F0A300100237BF6 /* SkinManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7662F0A300100237BF6 /* SkinManager.swift */; };
+		49C2C7692F0A300200237BF6 /* SkinSprites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7682F0A300200237BF6 /* SkinSprites.swift */; };
+		49C2C76B2F0A400000237BF6 /* SkinSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C76A2F0A400000237BF6 /* SkinSelectionView.swift */; };
+		49C2C76D2F0A500000237BF6 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C76C2F0A500000237BF6 /* StoreManager.swift */; };
+		49C2C76F2F0A600000237BF6 /* NavigationActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C76E2F0A600000237BF6 /* NavigationActions.swift */; };
+		49C2C72D2F02FC7500237BF6 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 49C2C72B2F02FC7500237BF6 /* Preview Assets.xcassets */; };
+		49C2C72F2F02FCB700237BF6 /* GameConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C72E2F02FCB700237BF6 /* GameConfig.swift */; };
+		49C2C7302F0323D000237BF6 /* PetLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7312F0323D000237BF6 /* PetLogicTests.swift */; };
 		49F0FF342EE5BE3300AD6675 /* PetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F0FF2F2EE5BE3300AD6675 /* PetView.swift */; };
 		49F0FF352EE5BE3300AD6675 /* PetSprites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F0FF2E2EE5BE3300AD6675 /* PetSprites.swift */; };
 		49F0FF362EE5BE3300AD6675 /* PixelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F0FF302EE5BE3300AD6675 /* PixelView.swift */; };
@@ -32,6 +50,7 @@
 		49F0FF4F2EE5E3E200AD6675 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 49F0FF4C2EE5E3E200AD6675 /* Preview Assets.xcassets */; };
 		49F0FF542EE5E97D00AD6675 /* ActionEffectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F0FF502EE5E97D00AD6675 /* ActionEffectView.swift */; };
 		49F0FF562EE5ED6300AD6675 /* ActionEffectModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F0FF552EE5ED6300AD6675 /* ActionEffectModel.swift */; };
+		49C2C7712F0A600000237BF6 /* RepeatingTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2C7702F0A600000237BF6 /* RepeatingTimer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,20 +84,39 @@
 		492930B22A6DB85A008C0667 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		492930B52A6DB85A008C0667 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		492930C02A6DB8B6008C0667 /* Pet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pet.swift; sourceTree = "<group>"; };
+		49C2C7502F0A000100237BF6 /* Pet+Sleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Sleep.swift"; sourceTree = "<group>"; };
+		49C2C7522F0A000200237BF6 /* Pet+Evolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Evolution.swift"; sourceTree = "<group>"; };
+		49C2C7542F0A000300237BF6 /* Pet+Mess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Mess.swift"; sourceTree = "<group>"; };
+		49C2C7562F0A000400237BF6 /* Pet+Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Health.swift"; sourceTree = "<group>"; };
+		49C2C7582F0A000500237BF6 /* Pet+Coins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Coins.swift"; sourceTree = "<group>"; };
+		49C2C75A2F0A000600237BF6 /* Pet+Simulation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Simulation.swift"; sourceTree = "<group>"; };
+		49C2C75C2F0A000700237BF6 /* Pet+Timers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+Timers.swift"; sourceTree = "<group>"; };
+		49C2C75E2F0A000800237BF6 /* Pet+TimeSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pet+TimeSecurity.swift"; sourceTree = "<group>"; };
+		496EFEAC2F091BA00089C5D1 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
 		49C2C6DA2F00293900237BF6 /* SleepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepView.swift; sourceTree = "<group>"; };
 		49C2C6E62F007E1A00237BF6 /* EvolutionSprites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionSprites.swift; sourceTree = "<group>"; };
 		49C2C6E82F007E3900237BF6 /* MessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessView.swift; sourceTree = "<group>"; };
 		49C2C6F42F0080A500237BF6 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		49C2C7412F0500A000237BF6 /* DebugView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugView.swift; sourceTree = "<group>"; };
 		49C2C7002F00846D00237BF6 /* UIIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIIcons.swift; sourceTree = "<group>"; };
-		49C2C7042F00854F00237BF6 /* .ai-rules.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ".ai-rules.md"; sourceTree = "<group>"; };
-		49C2C70A2F0143C000237BF6 /* BatteryMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryMonitor.swift; sourceTree = "<group>"; };
 		49C2C7122F0144A900237BF6 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
 		49C2C71A2F0147AF00237BF6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		49C2C71B2F0147AF00237BF6 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		49C2C7202F01480200237BF6 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		49C2C7222F01480200237BF6 /* SleepSprites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepSprites.swift; sourceTree = "<group>"; };
 		49C2C7262F01843B00237BF6 /* CatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchGameView.swift; sourceTree = "<group>"; };
+		49C2C7602F0A100000237BF6 /* PongGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PongGameView.swift; sourceTree = "<group>"; };
+		49C2C7622F0A200000237BF6 /* BreakoutGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakoutGameView.swift; sourceTree = "<group>"; };
+		49C2C7642F0A300000237BF6 /* SkinType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinType.swift; sourceTree = "<group>"; };
+		49C2C7662F0A300100237BF6 /* SkinManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinManager.swift; sourceTree = "<group>"; };
+		49C2C7682F0A300200237BF6 /* SkinSprites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinSprites.swift; sourceTree = "<group>"; };
+		49C2C76A2F0A400000237BF6 /* SkinSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinSelectionView.swift; sourceTree = "<group>"; };
+		49C2C76C2F0A500000237BF6 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
+		49C2C76E2F0A600000237BF6 /* NavigationActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationActions.swift; sourceTree = "<group>"; };
 		49C2C7272F01843B00237BF6 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		49C2C72B2F02FC7500237BF6 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		49C2C72E2F02FCB700237BF6 /* GameConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameConfig.swift; sourceTree = "<group>"; };
+		49C2C7312F0323D000237BF6 /* PetLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetLogicTests.swift; sourceTree = "<group>"; };
 		49F0FF2E2EE5BE3300AD6675 /* PetSprites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetSprites.swift; sourceTree = "<group>"; };
 		49F0FF2F2EE5BE3300AD6675 /* PetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetView.swift; sourceTree = "<group>"; };
 		49F0FF302EE5BE3300AD6675 /* PixelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelView.swift; sourceTree = "<group>"; };
@@ -95,6 +133,7 @@
 		49F0FF502EE5E97D00AD6675 /* ActionEffectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionEffectView.swift; sourceTree = "<group>"; };
 		49F0FF512EE5E97D00AD6675 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		49F0FF552EE5ED6300AD6675 /* ActionEffectModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionEffectModel.swift; sourceTree = "<group>"; };
+		49C2C7702F0A600000237BF6 /* RepeatingTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepeatingTimer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +152,7 @@
 			children = (
 				492930AD2A6DB859008C0667 /* WatchGotchi Watch App */,
 				492930A42A6DB859008C0667 /* Products */,
+				496EFEAC2F091BA00089C5D1 /* CLAUDE.md */,
 			);
 			sourceTree = "<group>";
 		};
@@ -130,8 +170,18 @@
 			children = (
 				49C2C7212F01480200237BF6 /* Preview Content */,
 				49C2C7222F01480200237BF6 /* SleepSprites.swift */,
+				49C2C72E2F02FCB700237BF6 /* GameConfig.swift */,
+				49C2C72C2F02FC7500237BF6 /* Preview Content */,
 				49C2C71A2F0147AF00237BF6 /* ContentView.swift */,
 				49C2C7262F01843B00237BF6 /* CatchGameView.swift */,
+				49C2C7602F0A100000237BF6 /* PongGameView.swift */,
+				49C2C7622F0A200000237BF6 /* BreakoutGameView.swift */,
+				49C2C7642F0A300000237BF6 /* SkinType.swift */,
+				49C2C7662F0A300100237BF6 /* SkinManager.swift */,
+				49C2C7682F0A300200237BF6 /* SkinSprites.swift */,
+				49C2C76A2F0A400000237BF6 /* SkinSelectionView.swift */,
+				49C2C76C2F0A500000237BF6 /* StoreManager.swift */,
+				49C2C76E2F0A600000237BF6 /* NavigationActions.swift */,
 				49C2C7282F01843B00237BF6 /* Preview Content */,
 				49C2C71C2F0147AF00237BF6 /* Preview Content */,
 				492930AE2A6DB859008C0667 /* WatchGotchiApp.swift */,
@@ -151,6 +201,14 @@
 				49F0FF302EE5BE3300AD6675 /* PixelView.swift */,
 				49F0FF322EE5BE3300AD6675 /* Preview Content */,
 				492930C02A6DB8B6008C0667 /* Pet.swift */,
+				49C2C7502F0A000100237BF6 /* Pet+Sleep.swift */,
+				49C2C7522F0A000200237BF6 /* Pet+Evolution.swift */,
+				49C2C7542F0A000300237BF6 /* Pet+Mess.swift */,
+				49C2C7562F0A000400237BF6 /* Pet+Health.swift */,
+				49C2C7582F0A000500237BF6 /* Pet+Coins.swift */,
+				49C2C75A2F0A000600237BF6 /* Pet+Simulation.swift */,
+				49C2C75C2F0A000700237BF6 /* Pet+Timers.swift */,
+				49C2C75E2F0A000800237BF6 /* Pet+TimeSecurity.swift */,
 				492930B22A6DB85A008C0667 /* Assets.xcassets */,
 				492930B42A6DB85A008C0667 /* Preview Content */,
 				49F0FF552EE5ED6300AD6675 /* ActionEffectModel.swift */,
@@ -158,10 +216,11 @@
 				49C2C6E62F007E1A00237BF6 /* EvolutionSprites.swift */,
 				49C2C6E82F007E3900237BF6 /* MessView.swift */,
 				49C2C6F42F0080A500237BF6 /* StatsView.swift */,
+				49C2C7412F0500A000237BF6 /* DebugView.swift */,
 				49C2C7002F00846D00237BF6 /* UIIcons.swift */,
-				49C2C7042F00854F00237BF6 /* .ai-rules.md */,
-				49C2C70A2F0143C000237BF6 /* BatteryMonitor.swift */,
 				49C2C7122F0144A900237BF6 /* HapticManager.swift */,
+				49C2C7312F0323D000237BF6 /* PetLogicTests.swift */,
+				49C2C7702F0A600000237BF6 /* RepeatingTimer.swift */,
 			);
 			path = "WatchGotchi Watch App";
 			sourceTree = "<group>";
@@ -194,6 +253,14 @@
 			isa = PBXGroup;
 			children = (
 				49C2C7272F01843B00237BF6 /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		49C2C72C2F02FC7500237BF6 /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				49C2C72B2F02FC7500237BF6 /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
 			sourceTree = "<group>";
@@ -303,6 +370,7 @@
 				TargetAttributes = {
 					492930A22A6DB859008C0667 = {
 						CreatedOnToolsVersion = 14.3.1;
+						LastSwiftMigration = 2620;
 					};
 					492930A82A6DB859008C0667 = {
 						CreatedOnToolsVersion = 14.3.1;
@@ -340,8 +408,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				49C2C72D2F02FC7500237BF6 /* Preview Assets.xcassets in Resources */,
 				49F0FF4F2EE5E3E200AD6675 /* Preview Assets.xcassets in Resources */,
-				49C2C7052F00854F00237BF6 /* .ai-rules.md in Resources */,
 				492930B32A6DB85A008C0667 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -356,24 +424,43 @@
 				49C2C7132F0144A900237BF6 /* HapticManager.swift in Sources */,
 				49C2C6E72F007E1A00237BF6 /* EvolutionSprites.swift in Sources */,
 				49F0FF342EE5BE3300AD6675 /* PetView.swift in Sources */,
-				49C2C70B2F0143C000237BF6 /* BatteryMonitor.swift in Sources */,
 				49F0FF422EE5C7DD00AD6675 /* PixelIcons.swift in Sources */,
 				49F0FF352EE5BE3300AD6675 /* PetSprites.swift in Sources */,
 				49C2C71D2F0147AF00237BF6 /* ContentView.swift in Sources */,
 				49F0FF362EE5BE3300AD6675 /* PixelView.swift in Sources */,
 				49C2C7292F01843B00237BF6 /* CatchGameView.swift in Sources */,
+				49C2C7612F0A100000237BF6 /* PongGameView.swift in Sources */,
+				49C2C7632F0A200000237BF6 /* BreakoutGameView.swift in Sources */,
+				49C2C7652F0A300000237BF6 /* SkinType.swift in Sources */,
+				49C2C7672F0A300100237BF6 /* SkinManager.swift in Sources */,
+				49C2C7692F0A300200237BF6 /* SkinSprites.swift in Sources */,
+				49C2C76B2F0A400000237BF6 /* SkinSelectionView.swift in Sources */,
+				49C2C76D2F0A500000237BF6 /* StoreManager.swift in Sources */,
+				49C2C76F2F0A600000237BF6 /* NavigationActions.swift in Sources */,
 				49C2C6E92F007E3900237BF6 /* MessView.swift in Sources */,
 				492930C12A6DB8B6008C0667 /* Pet.swift in Sources */,
+				49C2C7512F0A000100237BF6 /* Pet+Sleep.swift in Sources */,
+				49C2C7532F0A000200237BF6 /* Pet+Evolution.swift in Sources */,
+				49C2C7552F0A000300237BF6 /* Pet+Mess.swift in Sources */,
+				49C2C7572F0A000400237BF6 /* Pet+Health.swift in Sources */,
+				49C2C7592F0A000500237BF6 /* Pet+Coins.swift in Sources */,
+				49C2C75B2F0A000600237BF6 /* Pet+Simulation.swift in Sources */,
+				49C2C75D2F0A000700237BF6 /* Pet+Timers.swift in Sources */,
+				49C2C75F2F0A000800237BF6 /* Pet+TimeSecurity.swift in Sources */,
 				49F0FF4E2EE5E3E200AD6675 /* DeathView.swift in Sources */,
 				49C2C7012F00846D00237BF6 /* UIIcons.swift in Sources */,
 				49F0FF472EE5C96E00AD6675 /* AlertsView.swift in Sources */,
 				49C2C6DB2F00293900237BF6 /* SleepView.swift in Sources */,
 				49C2C7242F01480200237BF6 /* SleepSprites.swift in Sources */,
 				49C2C6F52F0080A500237BF6 /* StatsView.swift in Sources */,
+				49C2C7402F0500A000237BF6 /* DebugView.swift in Sources */,
+				49C2C72F2F02FCB700237BF6 /* GameConfig.swift in Sources */,
 				49F0FF3C2EE5C59C00AD6675 /* ActionPicker.swift in Sources */,
 				49F0FF542EE5E97D00AD6675 /* ActionEffectView.swift in Sources */,
 				49F0FF562EE5ED6300AD6675 /* ActionEffectModel.swift in Sources */,
 				492930AF2A6DB859008C0667 /* WatchGotchiApp.swift in Sources */,
+				49C2C7302F0323D000237BF6 /* PetLogicTests.swift in Sources */,
+				49C2C7712F0A600000237BF6 /* RepeatingTimer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -508,6 +595,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"WatchGotchi Watch App/Preview Content\"";
@@ -524,6 +612,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = artemnikonov.WatchGotchi.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -538,6 +627,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"WatchGotchi Watch App/Preview Content\"";
@@ -554,6 +644,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = artemnikonov.WatchGotchi.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -567,6 +658,7 @@
 		492930BE2A6DB85A008C0667 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4565M22UW;
@@ -579,6 +671,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -587,6 +680,7 @@
 		492930BF2A6DB85A008C0667 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4565M22UW;

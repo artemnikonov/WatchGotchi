@@ -1,47 +1,47 @@
 import SwiftUI
 
 struct AlertsView: View {
-    @ObservedObject var pet: Pet
+    var pet: Pet
+    var pixelSize: CGFloat = 2
 
     @State private var blink = false
     @State private var lastCriticalState = false
 
-    private var alerts: [(pixels: [[Int]], isCritical: Bool)] {
-        var result: [(pixels: [[Int]], isCritical: Bool)] = []
+    private var alerts: [[[Int]]] {
+        var result: [[[Int]]] = []
 
-        if pet.petState.food < 50 {
-            result.append((PixelIcons.food, pet.petState.food < 20))
+        if pet.petState.food < GameConfig.statCriticalThreshold {
+            result.append(PixelIcons.food)
         }
-        if pet.petState.hygiene < 50 {
-            result.append((PixelIcons.water, pet.petState.hygiene < 20))
+        if pet.petState.hygiene < GameConfig.statCriticalThreshold {
+            result.append(PixelIcons.water)
         }
-        if pet.petState.energy < 50 {
-            result.append((PixelIcons.sleep, pet.petState.energy < 20))
+        if pet.petState.energy < GameConfig.statCriticalThreshold {
+            result.append(PixelIcons.sleep)
         }
-        if pet.petState.mood < 50 {
-            result.append((PixelIcons.happy, pet.petState.mood < 20))
+        if pet.petState.mood < GameConfig.statCriticalThreshold {
+            result.append(PixelIcons.happy)
         }
-        if pet.petState.health < 50 {
-            result.append((PixelIcons.health, pet.petState.health < 20))
+        if pet.petState.health < GameConfig.healthCriticalThreshold {
+            result.append(PixelIcons.health)
         }
 
         return result
     }
-    
+
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<alerts.count, id: \.self) { index in
-                let alert = alerts[index]
-                PixelView(pixels: alert.pixels, pixelSize: 2)
-                    .opacity(alert.isCritical && blink ? 0.2 : 1.0)
-                    .animation(.easeInOut(duration: 0.4), value: blink)
+        ZStack {
+            // Резервируем место даже без алертов
+            Color.clear
+
+            HStack(spacing: 2) {
+                ForEach(0..<alerts.count, id: \.self) { index in
+                    PixelView(pixels: alerts[index], pixelSize: adaptivePixelSize)
+                        .opacity(blink ? 0.2 : 1.0)
+                }
             }
         }
-        .frame(height: alerts.isEmpty ? 0 : 16)
         .onAppear {
-            withAnimation(.easeInOut(duration: 0.4).repeatForever(autoreverses: true)) {
-                blink = true
-            }
             lastCriticalState = hasCriticalAlerts
         }
         .onChange(of: hasCriticalAlerts) { _, critical in
@@ -51,10 +51,17 @@ struct AlertsView: View {
             }
             lastCriticalState = critical
         }
+        .repeatingTimer(interval: 0.8) {
+            blink.toggle()
+        }
     }
 
     private var hasCriticalAlerts: Bool {
-        alerts.contains { $0.isCritical }
+        !alerts.isEmpty
+    }
+
+    // Уменьшаем размер если много алертов (только целые числа для чёткости)
+    private var adaptivePixelSize: CGFloat {
+        alerts.count > 3 ? 1 : pixelSize
     }
 }
-

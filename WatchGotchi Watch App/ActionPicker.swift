@@ -3,9 +3,9 @@ import SwiftUI
 enum PetAction: Int, CaseIterable {
     case feed
     case wash
-    case sleep
     case play
     case heal
+    case sleep  // В конце, т.к. не тратит монеты
 
     var pixels: [[Int]] {
         switch self {
@@ -29,7 +29,7 @@ enum PetAction: Int, CaseIterable {
 }
 
 struct ActionPicker: View {
-    @ObservedObject var pet: Pet
+    var pet: Pet
     @Binding var selectedIndex: Int
     let onAction: (PetAction) -> Void
     
@@ -44,6 +44,14 @@ struct ActionPicker: View {
         pet.getValue(for: selectedAction.attribute)
     }
 
+    private var canPerform: Bool {
+        pet.canPerformAction(for: selectedAction.attribute)
+    }
+
+    private var actionCost: Int {
+        selectedAction.attribute.coinCost
+    }
+
     private var barColor: Color {
         switch statValue {
         case 0..<20: return .red
@@ -53,66 +61,99 @@ struct ActionPicker: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            PixelView(pixels: selectedAction.pixels, pixelSize: 2)
-                .frame(width: 16, alignment: .center)
-                .id(selectedIndex)
-                .transition(.asymmetric(
-                    insertion: .move(edge: .bottom).combined(with: .opacity),
-                    removal: .move(edge: .top).combined(with: .opacity)
-                ))
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.white.opacity(0.2))
-
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(barColor)
-                        .frame(width: geo.size.width * CGFloat(statValue) / 100)
-                        .animation(.easeInOut(duration: 0.3), value: statValue)
-                }
-            }
-            .frame(height: 12)
+        Button(action: handleTap) {
+            actionContent
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(backgroundOpacity)
+                .cornerRadius(8)
+                .opacity(canPerform ? 1.0 : 0.5)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Color.white.opacity(0.1))
-        .cornerRadius(8)
-        .onTapGesture {
-            let now = Date()
-            guard now.timeIntervalSince(lastActionTime) >= actionCooldown else { return }
-            lastActionTime = now
-            onAction(selectedAction)
-        }
+        .buttonStyle(.plain)
         .animation(.easeInOut(duration: 0.2), value: selectedIndex)
-        .accessibilityElement(children: .ignore)
+        .animation(.easeInOut(duration: 0.2), value: canPerform)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)
-        .accessibilityHint("Нажмите чтобы выполнить действие")
-        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(canPerform ? "Tap to perform action" : "Not enough resources")
+    }
+
+    private var backgroundOpacity: Color {
+        Color.white.opacity(canPerform ? 0.1 : 0.05)
+    }
+
+    private var actionContent: some View {
+        HStack(spacing: 12) {
+            actionIcon
+            progressBar
+            if actionCost > 0 {
+                costIndicator
+            }
+        }
+    }
+
+    private var actionIcon: some View {
+        PixelView(pixels: selectedAction.pixels, pixelSize: 2)
+            .frame(width: 16, alignment: .center)
+            .id(selectedIndex)
+            .transition(.asymmetric(
+                insertion: .move(edge: .bottom).combined(with: .opacity),
+                removal: .move(edge: .top).combined(with: .opacity)
+            ))
+    }
+
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color.white.opacity(0.2))
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(barColor)
+                    .frame(width: geo.size.width * CGFloat(statValue) / 100)
+                    .animation(.easeInOut(duration: 0.3), value: statValue)
+            }
+        }
+        .frame(height: 12)
+    }
+
+    private var costIndicator: some View {
+        HStack(spacing: 2) {
+            PixelView(pixels: PixelIcons.coin, pixelSize: 1.5)
+            PixelNumberView(number: actionCost, pixelSize: 1.5)
+        }
+        .opacity(canPerform ? 0.6 : 0.3)
+    }
+
+    private func handleTap() {
+        let now = Date()
+        guard now.timeIntervalSince(lastActionTime) >= actionCooldown else { return }
+        guard canPerform else {
+            HapticManager.shared.play(.error)
+            return
+        }
+        lastActionTime = now
+        onAction(selectedAction)
     }
     
     private var accessibilityLabel: String {
         switch selectedAction {
-        case .feed: return "Покормить"
-        case .wash: return "Помыть"
-        case .sleep: return pet.petState.isSleeping ? "Разбудить" : "Уложить спать"
-        case .play: return "Поиграть"
-        case .heal: return "Вылечить"
+        case .feed: return "Feed"
+        case .wash: return "Wash"
+        case .sleep: return pet.petState.isSleeping ? "Wake up" : "Put to sleep"
+        case .play: return "Play"
+        case .heal: return "Heal"
         }
     }
-    
+
     private var accessibilityValue: String {
         let statName: String
         switch selectedAction.attribute {
-        case .food: statName = "Еда"
-        case .hygiene: statName = "Гигиена"
-        case .energy: statName = "Энергия"
-        case .mood: statName = "Настроение"
-        case .health: statName = "Здоровье"
+        case .food: statName = "Food"
+        case .hygiene: statName = "Hygiene"
+        case .energy: statName = "Energy"
+        case .mood: statName = "Mood"
+        case .health: statName = "Health"
         }
-        return "\(statName): \(statValue) процентов"
+        return "\(statName): \(statValue) percent"
     }
 }
 

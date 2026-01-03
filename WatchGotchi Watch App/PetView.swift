@@ -1,223 +1,140 @@
 import SwiftUI
 
 struct PetView: View {
-    @ObservedObject var pet: Pet
+    var pet: Pet
     var currentAction: Pet.PetAttribute?
+    var showingCoinEffect: Bool = false
+    var isEvolving: Bool = false
     var isAOD: Bool = false
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var animationFrame = 0
     @State private var positionX: CGFloat = 0
     @State private var direction: Int = 1
-    @State private var isWalking = false
     @State private var idleTimer: Timer?
-    @State private var walkTimer: Timer?
     @State private var savedPositionX: CGFloat = 0
 
     private let walkRange: CGFloat = 30
     private let pixelSize: CGFloat = 6
 
     private var currentSprite: [[Int]] {
+        // Мёртв — sick спрайт
         if pet.petState.isDead {
-            return PetSprites.sick
+            return getSickSprite()
         }
 
-        // Если персонаж спит, не показываем спрайт (вместо него будет будка)
+        // Спит — не показываем (будка вместо)
         if pet.petState.isSleeping && currentAction == nil {
             return []
         }
 
-        if let action = currentAction {
-            switch action {
-            case .food:
-                return getEatingSprite()
-            case .hygiene:
-                return getWashingSprite()
-            case .energy:
-                return []
-            case .mood:
-                return getPlayingSprite()
-            case .health:
-                return getHealingSprite()
-            }
+        // Критическое здоровье — sick спрайт
+        if pet.petState.health < GameConfig.healthCriticalThreshold {
+            return getSickSprite()
         }
 
-        // Стадии эволюции
-        let stage = pet.currentStage
-        
-        if pet.petState.health < 20 {
-            return pet.currentStage == .adult ? PetSprites.sick : getSadSprite()
-        }
-        if pet.petState.mood < 20 || pet.petState.food < 20 {
-            return getSadSprite()
-        }
-        if pet.petState.mood > 80 && pet.petState.food > 50 {
-            return getHappySprite()
-        }
-
-        if isWalking && stage == .adult {
-            // Только взрослые ходят
-            if direction > 0 {
-                return animationFrame == 0 ? PetSprites.walkRight1 : PetSprites.walkRight2
-            } else {
-                return animationFrame == 0 ? PetSprites.walkLeft1 : PetSprites.walkLeft2
-            }
-        }
-
-        return getBaseIdleSprite()
+        // Всё остальное — idle
+        return getIdleSprite()
     }
-    
-    // Получить базовый idle спрайт в зависимости от стадии
-    private func getBaseIdleSprite() -> [[Int]] {
-        let stage = pet.currentStage
-        
-        switch stage {
+
+    private func getIdleSprite() -> [[Int]] {
+        let sprites = SkinSprites.sprites(for: SkinManager.shared.currentSkin)
+        switch pet.currentStage {
         case .egg:
-            return animationFrame == 0 ? EvolutionSprites.egg1 : EvolutionSprites.egg2
+            return animationFrame == 0 ? sprites.egg1 : sprites.egg2
         case .baby:
-            return animationFrame == 0 ? EvolutionSprites.babyIdle1 : EvolutionSprites.babyIdle2
+            return animationFrame == 0 ? sprites.baby.idle1 : sprites.baby.idle2
         case .child:
-            return animationFrame == 0 ? EvolutionSprites.childIdle1 : EvolutionSprites.childIdle2
+            return animationFrame == 0 ? sprites.child.idle1 : sprites.child.idle2
         case .teen:
-            return animationFrame == 0 ? EvolutionSprites.teenIdle1 : EvolutionSprites.teenIdle2
+            return animationFrame == 0 ? sprites.teen.idle1 : sprites.teen.idle2
         case .adult:
-            return animationFrame == 0 ? PetSprites.idle1 : PetSprites.idle2
+            return animationFrame == 0 ? sprites.adult.idle1 : sprites.adult.idle2
         }
     }
-    
-    private func getEatingSprite() -> [[Int]] {
-        let stage = pet.currentStage
-        
-        // Яйцо не ест
-        if stage == .egg {
-            return getBaseIdleSprite()
-        }
-        
-        // Для простоты используем eating спрайты только для взрослого
-        // Для малышей показываем базовый спрайт
-        if stage == .adult {
-            return animationFrame == 0 ? PetSprites.eating1 : PetSprites.eating2
-        } else {
-            return getBaseIdleSprite()
-        }
-    }
-    
-    private func getPlayingSprite() -> [[Int]] {
-        let stage = pet.currentStage
-        
-        if stage == .egg {
-            return getBaseIdleSprite()
-        }
-        
-        if stage == .adult {
-            return PetSprites.playing
-        } else {
-            return getBaseIdleSprite()
-        }
-    }
-    
-    private func getHappySprite() -> [[Int]] {
+
+    private func getSickSprite() -> [[Int]] {
+        let sprites = SkinSprites.sprites(for: SkinManager.shared.currentSkin)
         switch pet.currentStage {
-        case .egg: return getBaseIdleSprite()
-        case .baby: return EvolutionSprites.babyHappy
-        case .child: return EvolutionSprites.childHappy
-        case .teen: return EvolutionSprites.teenHappy
-        case .adult: return PetSprites.happy
-        }
-    }
-
-    private func getSadSprite() -> [[Int]] {
-        switch pet.currentStage {
-        case .egg: return getBaseIdleSprite()
-        case .baby: return EvolutionSprites.babySad
-        case .child: return EvolutionSprites.childSad
-        case .teen: return EvolutionSprites.teenSad
-        case .adult: return PetSprites.sad
-        }
-    }
-
-    private func getWashingSprite() -> [[Int]] {
-        let stage = pet.currentStage
-
-        if stage == .egg {
-            return getBaseIdleSprite()
-        }
-
-        if stage == .adult {
-            return PetSprites.washing
-        } else {
-            return getBaseIdleSprite()
-        }
-    }
-
-    private func getHealingSprite() -> [[Int]] {
-        let stage = pet.currentStage
-
-        if stage == .egg {
-            return getBaseIdleSprite()
-        }
-
-        if stage == .adult {
-            return PetSprites.healing
-        } else {
-            return getBaseIdleSprite()
+        case .egg:
+            return getIdleSprite()
+        case .baby:
+            return sprites.baby.sick
+        case .child:
+            return sprites.child.sick
+        case .teen:
+            return sprites.teen.sick
+        case .adult:
+            return sprites.adult.sick
         }
     }
 
     var body: some View {
         Group {
-            // Показываем будку если персонаж спит (ручной или ночью) ИЛИ если нажата кнопка сна
-            if pet.petState.isSleeping || pet.shouldShowNightSleep || currentAction == .energy {
+            // Показываем будку если персонаж спит
+            if pet.petState.isSleeping || currentAction == .energy {
                 SleepView()
             } else {
-                // Обычный персонаж
                 PixelView(pixels: currentSprite, pixelSize: pixelSize)
-                    .offset(x: currentAction != nil ? 0 : positionX)
+                    .offset(x: (currentAction != nil || showingCoinEffect || isEvolving) ? 0 : positionX)
             }
         }
         .onAppear { startAnimation() }
         .onDisappear { stopAnimation() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                startAnimation()
+            } else {
+                stopAnimation()
+            }
+        }
         .onChange(of: currentAction) { _, newAction in
             if newAction != nil {
                 savedPositionX = positionX
                 positionX = 0
-                isWalking = false
-            } else {
+            } else if !showingCoinEffect && !isEvolving {
                 positionX = savedPositionX
+            }
+        }
+        .onChange(of: showingCoinEffect) { _, showing in
+            if showing {
+                savedPositionX = positionX
+                positionX = 0
+            } else if currentAction == nil && !isEvolving {
+                positionX = savedPositionX
+            }
+        }
+        .onChange(of: isEvolving) { _, evolving in
+            if evolving {
+                savedPositionX = positionX
+                positionX = 0
+            } else if currentAction == nil && !showingCoinEffect {
+                positionX = savedPositionX
+            }
+        }
+        .onChange(of: pet.currentStage) { _, newStage in
+            if newStage == .egg {
+                positionX = 0
+                savedPositionX = 0
             }
         }
     }
 
     private func startAnimation() {
-        // На Always-On Display не запускаем анимацию
         guard !isAOD else { return }
+        guard idleTimer == nil else { return }
 
-        // Таймер для idle анимации (моргание/дыхание)
-        idleTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+        idleTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
             self.animationFrame = self.animationFrame == 0 ? 1 : 0
-        }
 
-        // Таймер для ходьбы — 1 шаг в секунду
-        walkTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-            if self.currentAction != nil { return }
-            if self.pet.currentStage == .egg { return }
-
-            if self.isWalking {
+            // Ходьба (только если нет действия, не яйцо и не эволюция)
+            if self.currentAction == nil && !self.isEvolving && self.pet.currentStage != .egg {
                 self.positionX += CGFloat(self.direction) * 6
 
                 if self.positionX >= self.walkRange {
                     self.direction = -1
                 } else if self.positionX <= -self.walkRange {
                     self.direction = 1
-                }
-
-                // Шанс остановиться
-                if Int.random(in: 0..<8) == 0 {
-                    self.isWalking = false
-                }
-            } else {
-                // Шанс начать ходить
-                if Int.random(in: 0..<5) == 0 {
-                    self.isWalking = true
                 }
             }
         }
@@ -226,7 +143,5 @@ struct PetView: View {
     private func stopAnimation() {
         idleTimer?.invalidate()
         idleTimer = nil
-        walkTimer?.invalidate()
-        walkTimer = nil
     }
 }

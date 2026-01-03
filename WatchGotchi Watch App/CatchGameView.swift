@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct CatchGameView: View {
-    @ObservedObject var pet: Pet
+    var pet: Pet
+    var onGameComplete: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var playerPosition: Int = 1  // 0=left, 1=center, 2=right
@@ -12,10 +13,10 @@ struct CatchGameView: View {
     @State private var isPlaying: Bool = false
     @State private var gameOver: Bool = false
     @State private var crownValue: Double = 1
+    @State private var closeButtonPressed = false
 
-    private let totalRounds = 10
+    private let totalRounds = GameConfig.miniGameRounds
     private let dropDuration: Double = 0.8
-
     private let positions: [CGFloat] = [-35, 0, 35]
 
     var body: some View {
@@ -26,20 +27,54 @@ struct CatchGameView: View {
                 gamePlayView
             }
         }
+        .toolbar(.hidden)
         .onAppear { startGame() }
     }
 
     private var gamePlayView: some View {
         ZStack {
+            // Round indicator (dots at top)
+            HStack(spacing: 3) {
+                ForEach(0..<totalRounds, id: \.self) { i in
+                    Rectangle()
+                        .fill(i < round ? Color.white : Color.white.opacity(0.2))
+                        .frame(width: 4, height: 4)
+                }
+            }
+            .offset(y: -55)
+
             // Falling food
             if isPlaying {
                 PixelView(pixels: PixelIcons.food, pixelSize: 3)
                     .offset(x: positions[foodPosition], y: foodY)
             }
 
-            // Player (simplified cat)
+            // Player
             PixelView(pixels: playerSprite, pixelSize: 4)
                 .offset(x: positions[playerPosition], y: 30)
+
+            // Close button
+            VStack {
+                HStack {
+                    Button(action: {
+                        HapticManager.shared.play(.selection)
+                        dismiss()
+                    }) {
+                        PixelView(pixels: UIIcons.closeX, pixelSize: 3)
+                            .opacity(closeButtonPressed ? 0.8 : 0.3)
+                            .scaleEffect(closeButtonPressed ? 1.2 : 1.0)
+                            .animation(.easeOut(duration: 0.1), value: closeButtonPressed)
+                    }
+                    .buttonStyle(.plain)
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { _ in closeButtonPressed = true }
+                            .onEnded { _ in closeButtonPressed = false }
+                    )
+                    Spacer()
+                }
+                Spacer()
+            }
         }
         .focusable(true)
         .digitalCrownRotation(
@@ -49,7 +84,7 @@ struct CatchGameView: View {
             by: 1,
             sensitivity: .low,
             isContinuous: false,
-            isHapticFeedbackEnabled: true
+            isHapticFeedbackEnabled: false
         )
         .scrollIndicators(.hidden)
         .onChange(of: crownValue) { _, newValue in
@@ -62,18 +97,17 @@ struct CatchGameView: View {
     }
 
     private var gameOverView: some View {
-        // Пустой экран — автоматически закрываем
         Color.clear
             .onAppear {
-                pet.updateProperty(for: .mood, by: score * 5)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    dismiss()
-                }
+                let moodGain = GameConfig.miniGameBaseMood + score * GameConfig.catchMoodMultiplier
+                pet.updateProperty(for: .mood, by: moodGain)
+                HapticManager.shared.play(score >= totalRounds / 2 ? .success : .notification)
+                onGameComplete?()
+                dismiss()
             }
     }
 
     private var playerSprite: [[Int]] {
-        // Simple cat face for game
         [
             [1,1,0,0,0,1,1],
             [1,1,1,1,1,1,1],
@@ -101,12 +135,10 @@ struct CatchGameView: View {
         foodY = -40
         isPlaying = true
 
-        // Animate food falling
         withAnimation(.linear(duration: dropDuration)) {
             foodY = 30
         }
 
-        // Check result after drop
         DispatchQueue.main.asyncAfter(deadline: .now() + dropDuration) {
             checkCatch()
         }
@@ -122,7 +154,6 @@ struct CatchGameView: View {
             HapticManager.shared.play(.impact)
         }
 
-        // Next round after short delay
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             nextRound()
         }
@@ -130,6 +161,5 @@ struct CatchGameView: View {
 
     private func endGame() {
         gameOver = true
-        HapticManager.shared.play(.notification)
     }
 }

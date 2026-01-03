@@ -4,7 +4,6 @@ struct SleepView: View {
     let pixelSize: CGFloat = 5
 
     @State private var zzFrame: Int = 0
-    @State private var zzTimer: Timer?
 
     var body: some View {
         ZStack {
@@ -24,20 +23,8 @@ struct SleepView: View {
                 .opacity(zzFrame >= 3 ? 1.0 : 0.15)
                 .offset(x: 58, y: -40)
         }
-        .onAppear { startZZZAnimation() }
-        .onDisappear { stopZZZAnimation() }
-    }
-
-    private func startZZZAnimation() {
-        zzTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+        .repeatingTimer(interval: 1.0) {
             zzFrame = (zzFrame + 1) % 4
         }
     }
-
-    private func stopZZZAnimation() {
-        zzTimer?.invalidate()
-        zzTimer = nil
-    }
 }
-
-

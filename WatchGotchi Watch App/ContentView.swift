@@ -11,46 +11,80 @@ import WatchKit
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-    @StateObject var pet = Pet()
-    @StateObject var actionEffectModel = ActionEffectModel()
-    @StateObject var batteryMonitor = BatteryMonitor()
+    @State var pet = Pet()
+    @State var actionEffectModel = ActionEffectModel()
     @State private var selectedActionIndex: Int = 0
     @State private var crownValue: Double = 0
     @State private var currentAction: Pet.PetAttribute? = nil
-    
+
     // Для отслеживания эволюции
-    @State private var lastStage: Pet.EvolutionStage = .egg
     @State private var showEvolutionEffect: Bool = false
     @State private var blinkSick: Bool = false
-    @State private var showMiniGame: Bool = false
-    @State private var evolutionTimer: Timer?
-    
-    // Оптимизация: пропускаем сложные анимации в low power
-    private var shouldReduceMotion: Bool {
-        isLuminanceReduced || batteryMonitor.isLowPowerMode
+    @State private var blinkSickTimer: Timer?
+    @State private var miniGameCompleted: Bool = false
+
+    // Единый fullScreenCover
+    @State private var activeFullScreen: FullScreenType? = nil
+
+    enum FullScreenType: Identifiable, Equatable {
+        case game(MiniGameType)
+        case skinSelection
+
+        var id: String {
+            switch self {
+            case .game(let type):
+                switch type {
+                case .catch: return "game_catch"
+                case .pong: return "game_pong"
+                case .breakout: return "game_breakout"
+                }
+            case .skinSelection:
+                return "skinSelection"
+            }
+        }
     }
-    
+
+    @State private var evolutionTimer: Timer?
+    @State private var showingCoinEffect: Bool = false
+    @State private var infoButtonPressed: Bool = false
+
+    // Оптимизация: пропускаем сложные анимации в Always-On Display
+    private var shouldReduceMotion: Bool {
+        isLuminanceReduced
+    }
+
+    // Радиус звёзд эволюции зависит от размера питомца
+    private var evolutionStarRadius: Double {
+        switch pet.currentStage {
+        case .egg: return 35
+        case .baby: return 35
+        case .child: return 40
+        case .teen: return 45
+        case .adult: return 50
+        }
+    }
+
     private var petAccessibilityLabel: String {
         let stage = pet.currentStage.name
         if pet.petState.isDead {
-            return "Питомец умер"
+            return "Pet is dead"
         }
         if pet.petState.isSleeping {
-            return "\(stage), спит"
+            return "\(stage), sleeping"
         }
         return stage
     }
-    
+
     private var petAccessibilityValue: String {
         var status: [String] = []
-        if pet.petState.food < 50 { status.append("голодный") }
-        if pet.petState.hygiene < 50 { status.append("грязный") }
-        if pet.petState.energy < 50 { status.append("уставший") }
-        if pet.petState.mood < 50 { status.append("грустный") }
-        if pet.petState.health < 50 { status.append("больной") }
-        
+        if pet.petState.food < 50 { status.append("hungry") }
+        if pet.petState.hygiene < 50 { status.append("dirty") }
+        if pet.petState.energy < 50 { status.append("tired") }
+        if pet.petState.mood < 50 { status.append("sad") }
+        if pet.petState.health < 50 { status.append("sick") }
+
         if status.isEmpty {
-            return "Всё в порядке"
+            return "All good"
         }
         return status.joined(separator: ", ")
     }
@@ -59,51 +93,114 @@ struct ContentView: View {
         NavigationStack {
             Group {
                 if pet.petState.isDead {
-                    DeathView(pet: pet)
+                    DeathView(pet: pet, onNewGame: {
+                        activeFullScreen = .skinSelection
+                    })
                 } else {
                     gameView
                 }
             }
-            .onChange(of: scenePhase) { _, newPhase in
-                switch newPhase {
-                case .active:
-                    pet.recalculateAllStats()
-                    checkForEvolution()
-                    startEvolutionTimer()
-                case .inactive, .background:
-                    pet.killTimers()
-                    stopEvolutionTimer()
-                @unknown default:
-                    break
-                }
-            }
-            .onChange(of: pet.currentStage) { oldStage, newStage in
-                if newStage != oldStage && oldStage != .egg {
-                    triggerEvolutionEffect()
-                }
-                lastStage = newStage
-            }
-            .onAppear {
-                lastStage = pet.currentStage
+        }
+        // Единый fullScreenCover для всего приложения
+        .fullScreenCover(item: $activeFullScreen, onDismiss: handleFullScreenDismiss) { fullScreenType in
+            fullScreenContent(for: fullScreenType)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            switch newPhase {
+            case .active:
                 pet.recalculateAllStats()
                 checkForEvolution()
                 startEvolutionTimer()
-                withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
-                    blinkSick = true
-                }
-            }
-            .onDisappear {
+                updateBlinkTimer()
+            case .inactive, .background:
+                pet.killTimers()
                 stopEvolutionTimer()
+                stopBlinkSickTimer()
+            @unknown default:
+                break
             }
         }
+        .onChange(of: pet.currentStage) { oldStage, newStage in
+            if newStage != oldStage {
+                triggerEvolutionEffect()
+            }
+        }
+        .onChange(of: pet.resetTrigger) { _, _ in
+            triggerEvolutionEffect()
+        }
+        .onChange(of: pet.evolutionTrigger) { _, _ in
+            triggerEvolutionEffect()
+        }
+        .onChange(of: pet.petState.health) { _, _ in
+            updateBlinkTimer()
+        }
+        .onChange(of: pet.coinEarnedTrigger) { _, _ in
+            showingCoinEffect = true
+            actionEffectModel.showCoinEffect()
+            HapticManager.shared.play(.success)
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                showingCoinEffect = false
+            }
+        }
+        .onAppear {
+            pet.recalculateAllStats()
+            checkForEvolution()
+            startEvolutionTimer()
+            updateBlinkTimer()
+        }
+        .onDisappear {
+            pet.killTimers()
+            stopEvolutionTimer()
+            stopBlinkSickTimer()
+        }
     }
-    
+
+    @ViewBuilder
+    private func gameView(for type: MiniGameType) -> some View {
+        switch type {
+        case .catch:
+            CatchGameView(pet: pet, onGameComplete: { miniGameCompleted = true })
+        case .pong:
+            PongGameView(pet: pet, onGameComplete: { miniGameCompleted = true })
+        case .breakout:
+            BreakoutGameView(pet: pet, onGameComplete: { miniGameCompleted = true })
+        }
+    }
+
+    private func handleFullScreenDismiss() {
+        if miniGameCompleted {
+            currentAction = .mood
+            HapticManager.shared.play(.success)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                currentAction = nil
+            }
+            miniGameCompleted = false
+        }
+    }
+
+    @ViewBuilder
+    private func fullScreenContent(for type: FullScreenType) -> some View {
+        switch type {
+        case .game(let gameType):
+            gameView(for: gameType)
+        case .skinSelection:
+            SkinSelectionView(onSelect: handleSkinSelected)
+        }
+    }
+
+    private func handleSkinSelected(_ skin: SkinType) {
+        _ = SkinManager.shared.selectSkin(skin)
+        pet.resetPet()
+        activeFullScreen = nil
+    }
+
     private func checkForEvolution() {
         if pet.checkEvolution() {
             triggerEvolutionEffect()
         }
     }
-    
+
     private func triggerEvolutionEffect() {
         HapticManager.shared.play(.notification)
 
@@ -115,9 +212,9 @@ struct ContentView: View {
 
     private func startEvolutionTimer() {
         stopEvolutionTimer()
-        // Проверяем эволюцию каждые 30 секунд
-        evolutionTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in
-            checkForEvolution()
+        evolutionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            pet.recalculateAllStats()
+            updateBlinkTimer()
         }
     }
 
@@ -126,105 +223,117 @@ struct ContentView: View {
         evolutionTimer = nil
     }
 
+    private func updateBlinkTimer() {
+        if pet.petState.health < 20 && !pet.petState.isDead {
+            startBlinkSickTimer()
+        } else {
+            stopBlinkSickTimer()
+            blinkSick = false
+        }
+    }
+
+    private func startBlinkSickTimer() {
+        guard blinkSickTimer == nil else { return }
+        blinkSickTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { _ in
+            blinkSick.toggle()
+        }
+    }
+
+    private func stopBlinkSickTimer() {
+        blinkSickTimer?.invalidate()
+        blinkSickTimer = nil
+    }
+
     private var gameView: some View {
         VStack(spacing: 0) {
-            // Верх: алерты + кнопка статистики
-            HStack {
-                AlertsView(pet: pet)
-                Spacer()
-                // Кнопка статистики (пиксельная иконка)
-                NavigationLink(destination: StatsView(pet: pet)) {
-                    PixelView(pixels: UIIcons.infoSimple, pixelSize: 3)
-                        .opacity(0.7)
+            // Шапка
+            ZStack {
+                HStack {
+                    HStack(spacing: 2) {
+                        PixelView(pixels: PixelIcons.coin, pixelSize: 2)
+                        PixelNumberView(number: pet.petState.coins, pixelSize: 2)
+                    }
+                    .opacity(0.8)
+                    .accessibilityLabel("\(pet.petState.coins) coins")
+
+                    Spacer()
+
+                    NavigationLink(destination: StatsView(pet: pet, onResetConfirmed: {
+                        activeFullScreen = .skinSelection
+                    })) {
+                        PixelView(pixels: UIIcons.infoSimple, pixelSize: 3)
+                            .opacity(infoButtonPressed ? 1.0 : 0.5)
+                            .scaleEffect(infoButtonPressed ? 1.2 : 1.0)
+                            .animation(.easeOut(duration: 0.1), value: infoButtonPressed)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Statistics")
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { _ in
+                                if !infoButtonPressed {
+                                    infoButtonPressed = true
+                                    HapticManager.shared.play(.selection)
+                                }
+                            }
+                            .onEnded { _ in
+                                infoButtonPressed = false
+                            }
+                    )
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Статистика питомца")
-                .accessibilityHint("Открыть экран статистики")
+
+                VStack {
+                    AlertsView(pet: pet, pixelSize: 1.5)
+                        .frame(height: 12)
+                    Spacer()
+                }
             }
+            .frame(height: 32)
             .padding(.horizontal, 4)
 
-            Spacer()
+            // Питомец
+            VStack(spacing: 0) {
+                Spacer()
 
-            // Центр: питомец
-            ZStack {
-                PetView(pet: pet, currentAction: currentAction, isAOD: shouldReduceMotion)
-                    .opacity(pet.petState.health < 20 && blinkSick ? 0.3 : 1.0)
-                    .accessibilityLabel(petAccessibilityLabel)
-                    .accessibilityValue(petAccessibilityValue)
-                
-                // Эффекты не показываем на Always-On Display или low power
-                if !shouldReduceMotion {
-                    ActionEffectView(action: currentAction, effectModel: actionEffectModel)
-                }
-                
-                // Индикаторы потребностей (по центру над питомцем)
-                HStack(spacing: 6) {
-                    if pet.petState.food < 30 && !pet.petState.isDead {
-                        PixelView(pixels: PixelIcons.food, pixelSize: 1.5)
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                    if pet.petState.hygiene < 30 && !pet.petState.isDead {
-                        PixelView(pixels: PixelIcons.water, pixelSize: 1.5)
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                    if pet.petState.mood < 30 && !pet.petState.isDead {
-                        PixelView(pixels: PixelIcons.happy, pixelSize: 1.5)
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                    if pet.petState.energy < 30 && !pet.petState.isDead {
-                        PixelView(pixels: PixelIcons.sleep, pixelSize: 1.5)
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                    if pet.petState.health < 20 && !pet.petState.isDead {
-                        PixelView(pixels: PixelIcons.health, pixelSize: 1.5)
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                }
-                .animation(.spring(), value: pet.petState.food)
-                .animation(.spring(), value: pet.petState.hygiene)
-                .animation(.spring(), value: pet.petState.mood)
-                .animation(.spring(), value: pet.petState.energy)
-                .animation(.spring(), value: pet.petState.health)
-                .offset(y: -70)
-                
-                // Эффект эволюции — только вспышка
-                if showEvolutionEffect {
-                    ForEach(0..<8, id: \.self) { index in
-                        PixelView(pixels: PixelIcons.star, pixelSize: 1.5)
-                            .offset(
-                                x: cos(Double(index) * .pi / 4) * 40,
-                                y: sin(Double(index) * .pi / 4) * 40
-                            )
-                            .opacity(showEvolutionEffect ? 1.0 : 0.0)
-                            .scaleEffect(showEvolutionEffect ? 1.0 : 0.3)
-                    }
-                }
-            }
-            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: showEvolutionEffect)
+                ZStack {
+                    PetView(pet: pet, currentAction: currentAction, showingCoinEffect: showingCoinEffect, isEvolving: showEvolutionEffect, isAOD: shouldReduceMotion)
+                        .opacity(pet.petState.health < 20 && blinkSick ? 0.3 : 1.0)
+                        .accessibilityLabel(petAccessibilityLabel)
+                        .accessibilityValue(petAccessibilityValue)
 
-            Spacer()
-            
-            // Грязь отдельно (не перекрывает питомца)
-            MessView(messCount: pet.petState.messCount) {
-                HapticManager.shared.play(.success)
-                pet.cleanMess()
+                    if !shouldReduceMotion {
+                        ActionEffectView(action: currentAction, effectModel: actionEffectModel)
+                    }
+
+                    if showEvolutionEffect {
+                        ForEach(0..<8, id: \.self) { index in
+                            PixelView(pixels: PixelIcons.star, pixelSize: 1.5)
+                                .offset(
+                                    x: cos(Double(index) * .pi / 4) * evolutionStarRadius,
+                                    y: sin(Double(index) * .pi / 4) * evolutionStarRadius
+                                )
+                                .opacity(showEvolutionEffect ? 1.0 : 0.0)
+                                .scaleEffect(showEvolutionEffect ? 1.0 : 0.3)
+                        }
+                    }
+                }
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: showEvolutionEffect)
+
+                MessView(positions: pet.petState.messPositions)
+                    .frame(height: 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                    .accessibilityLabel("Mess: \(pet.petState.messCount) piles")
             }
-            .frame(height: 16)
-            .padding(.bottom, 4)
-            .accessibilityLabel("Грязь")
-            .accessibilityValue("\(pet.petState.messCount) кучек")
-            .accessibilityHint("Нажмите чтобы убрать")
-            
-            // Стадия эволюции (убираем с основного экрана)
-            // Теперь видна только по спрайту
-            
-            // Низ: действия
+
+            // Действия
             ActionPicker(pet: pet, selectedIndex: $selectedActionIndex) { action in
                 HapticManager.shared.play(.impact)
 
-                // Мини-игра вместо простого повышения mood
                 if action.attribute == .mood {
-                    showMiniGame = true
+                    pet.petState.coins -= action.attribute.coinCost
+                    let gameType = MiniGameType.allCases.randomElement() ?? .catch
+                    activeFullScreen = .game(gameType)
                     return
                 }
 
@@ -241,16 +350,6 @@ struct ContentView: View {
             }
             .opacity(pet.currentStage == .egg ? 0.3 : 1.0)
             .disabled(pet.currentStage == .egg)
-            .fullScreenCover(isPresented: $showMiniGame, onDismiss: {
-                // Показываем эффект mood после игры
-                currentAction = .mood
-                HapticManager.shared.play(.success)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    currentAction = nil
-                }
-            }) {
-                CatchGameView(pet: pet)
-            }
         }
         .padding(.horizontal, 8)
         .padding(.bottom, 4)

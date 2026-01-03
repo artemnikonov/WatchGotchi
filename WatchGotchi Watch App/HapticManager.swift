@@ -42,13 +42,4 @@ class HapticManager {
             device.play(.notification)
         }
     }
-    
-    // Паттерн для критического состояния (пульсация)
-    func playPulse(count: Int = 3) {
-        for i in 0..<count {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.3) {
-                self.device.play(.directionDown)
-            }
-        }
-    }
 }

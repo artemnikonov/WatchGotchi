@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ActionEffectView: View {
     let action: Pet.PetAttribute?
-    @ObservedObject var effectModel: ActionEffectModel
+    var effectModel: ActionEffectModel
 
     var body: some View {
         ZStack {
@@ -15,12 +15,8 @@ struct ActionEffectView: View {
         }
         .allowsHitTesting(false)
         .onChange(of: action) { _, newAction in
-            if let newAction = newAction {
-                if newAction != .energy {
-                    startEffect(newAction)
-                }
-            } else {
-                effectModel.particles = []
+            if let newAction = newAction, newAction != .energy {
+                startEffect(newAction)
             }
         }
     }
@@ -37,19 +33,7 @@ struct ActionEffectView: View {
 
     private func startEffect(_ action: Pet.PetAttribute) {
         let pixels = pixelsForAction(action)
-        var particles: [ParticleData] = []
-
-        for i in 0..<6 {
-            let isLeft = i % 2 == 0
-            let particle = ParticleData(
-                x: isLeft ? CGFloat.random(in: -55 ... -35) : CGFloat.random(in: 35...55),
-                pixels: pixels,
-                delay: Double(i) * 0.2
-            )
-            particles.append(particle)
-        }
-
-        effectModel.particles = particles
+        effectModel.showActionEffect(pixels: pixels)
     }
 }
 
@@ -75,4 +59,3 @@ struct ParticleView: View {
             }
     }
 }
-
